@@ -1,0 +1,41 @@
+# --- n8n Local Files ---
+# Ignore the local n8n database if it is stored in the project folder
+*.db
+.n8n/
+binaryData/
+
+# --- Environment ---
+
+.env
+.env.local
+.env.*.local
+$env:*
+auth.json
+secrets.txt
+
+# --- Node.js ---
+# Ignore the heavy node_modules folder (others should run 'npm install')
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+
+# --- Operating System Files ---
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+
+# --- Ngrok & Tunneling ---
+# Ignore local ngrok logs or temporary config files
+ngrok.log
+.ngrok2/
+
+# --- Project Specific ---
+# If you make a private version of your .bat file with your real URL, 
+# you can rename it to start-private.bat and it will be ignored.
+*-private.bat

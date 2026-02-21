@@ -1,0 +1,394 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "website-monitor",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -96,
+        0
+      ],
+      "id": "47897d59-412a-40fa-bd85-7170a82d3e3f",
+      "name": "Webhook",
+      "webhookId": "[WEBHOOK_ID]",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "[CREDENTIAL_ID]",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"status\": \"received\"}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        208,
+        0
+      ],
+      "id": "d0d38010-672c-470b-90ce-eae8a0782bad",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "[AIRTABLE_BASE_ID]",
+          "mode": "list",
+          "cachedResultName": "Infrastructure Logs",
+          "cachedResultUrl": "https://airtable.com/[AIRTABLE_BASE_ID]"
+        },
+        "table": {
+          "__rl": true,
+          "value": "[AIRTABLE_TABLE_ID]",
+          "mode": "list",
+          "cachedResultName": "Table 1",
+          "cachedResultUrl": "https://airtable.com/[AIRTABLE_BASE_ID]/[AIRTABLE_TABLE_ID]"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Latency": "={{ $json.body.latency }}",
+            "Monitor Name": "={{ $json.body.monitor_name }}",
+            "URL": "={{ $json.body.monitor_url }}",
+            "Event Type": "={{ $json.body.event_type }}",
+            "Details": "={{ $json.body.details }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Monitor Name",
+              "displayName": "Monitor Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "URL",
+              "displayName": "URL",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Event Type",
+              "displayName": "Event Type",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Details",
+              "displayName": "Details",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Latency",
+              "displayName": "Latency",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Created Time",
+              "displayName": "Created Time",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        384,
+        0
+      ],
+      "id": "a4fbfdde-b612-48d6-b556-1d7760e7fbe7",
+      "name": "Create a record",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "[CREDENTIAL_ID]",
+          "name": "Airtable Personal Access Token account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.fields[\"Event Type\"] }}",
+                    "rightValue": "ALERT_FAILURE",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "bceeee95-ed74-4d1b-bce4-0fd40e65f983"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "90bc9e1a-0ce7-4b8d-9a94-253349b7d141",
+                    "leftValue": "={{ $json.fields[\"Event Type\"] }}",
+                    "rightValue": "ALERT_RECOVERY",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        592,
+        0
+      ],
+      "id": "ab56926e-918d-49c4-9d6b-9585383e5106",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "fromEmail": "your-email@example.com",
+        "toEmail": "your-email@example.com",
+        "subject": "=CRITICAL ALERT: {{ $json.fields[\"Monitor Name\"] }} is DOWN",
+        "html": "=System Alert: {{ $json.fields[\"Monitor Name\"] }} has crashed.\n\nURL: {{ $json.fields[\"URL\"] }}\nError: {{ $json.fields[\"Details\"] }}\nTime: {{ $json.fields[\"Created Time\"] }}\n\nPlease investigate immediately.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        848,
+        -64
+      ],
+      "id": "19ebad11-08af-42e2-a4fe-d81dd23dcfad",
+      "name": "Send an Email",
+      "webhookId": "[WEBHOOK_ID]",
+      "credentials": {
+        "smtp": {
+          "id": "[CREDENTIAL_ID]",
+          "name": "SMTP account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "webhook",
+        "content": "=🚨 **CRITICAL INFRASTRUCTURE ALERT** 🚨\n\n**Monitor:** {{ $json.fields[\"Monitor Name\"] }}\n**Status:** {{ $json.fields[\"Event Type\"] }}\n**Error:** {{ $json.fields[\"Details\"] }}\n**URL:**  {{ $json.fields.URL }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        752,
+        -224
+      ],
+      "id": "61c21bf3-b9d8-4608-8987-de822901eba8",
+      "name": "Discord",
+      "webhookId": "[WEBHOOK_ID]",
+      "credentials": {
+        "discordWebhookApi": {
+          "id": "[CREDENTIAL_ID]",
+          "name": "Discord Webhook account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "webhook",
+        "content": "=✅ **SYSTEM RECOVERED** ✅\n\n**Monitor:** {{ $json.fields[\"Monitor Name\"] }}\n**Status:** BACK ONLINE\n**Resolved at:** {{ $json.fields[\"Created Time\"] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        704,
+        272
+      ],
+      "id": "8c129f2d-6463-48c7-b98a-1b926e4ac8a7",
+      "name": "Discord1",
+      "webhookId": "[WEBHOOK_ID]",
+      "credentials": {
+        "discordWebhookApi": {
+          "id": "[CREDENTIAL_ID]",
+          "name": "Discord Webhook account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "fromEmail": "your-email@example.com",
+        "toEmail": "your-email@example.com",
+        "subject": "=RECOVERY: {{ $json.fields[\"Monitor Name\"] }} is BACK ONLINE",
+        "html": "=Good news: {{ $json.fields[\"Monitor Name\"] }} has recovered and is now accessible.\n\nURL: {{ $json.fields[\"URL\"] }}\nError: {{ $json.fields[\"Details\"] }}\nTime: {{ $json.fields[\"Created Time\"] }}\nCurrent Latency: {{ $json.fields[\"Latency\"] }}ms\n\nEverything is working smoothly.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        864,
+        128
+      ],
+      "id": "22aacd62-4a0b-4153-ae82-3da8dc6d0274",
+      "name": "Send an Email1",
+      "webhookId": "[WEBHOOK_ID]",
+      "credentials": {
+        "smtp": {
+          "id": "[CREDENTIAL_ID]",
+          "name": "SMTP account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to Webhook": {
+      "main": [
+        [
+          {
+            "node": "Create a record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a record": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Discord",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Discord1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send an Email1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "603cf837-9b21-49e4-89e7-a531e26f6ef6",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "[INSTANCE_ID]"
+  },
+  "id": "QTPws04HmpmEEW7Y1ZmHa",
+  "tags": []
+}
